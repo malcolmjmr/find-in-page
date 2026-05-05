@@ -4,19 +4,33 @@ This document explains the product in plain language for readers who have never 
 
 ---
 
+## Why start from find in page
+
+The natural surface for the first version is an enhancement to **find in page** inside the browser. That choice is deliberate: it is familiar, narrow, and easy to try without asking people to adopt a new identity (“another reading app”) on day one. A modest extension can still carry serious ambition underneath—better orientation inside documents, compression when you want it, and over time a bridge toward discovery—but the **first interaction remains recognizable**. Ordinary search plus a map of where matches live is a grounded upgrade anyone can understand.
+
+Information overload is not new; societies invented tables of contents, indices, shelves ordered by subject, and catalogs long before screens. Many of those affordances transferred incompletely to the web. A typical article appears as one long scroll: often **no outline**, weak sense of **where you are** in the length of the piece, and little help finding **adjacent** material the way walking adjacent stacks in a library suggests related reading. **Compression** (what matters in fewer words) and **discovery** (what to read next that fits your intent) have been under-addressed relative to how much text is published.
+
+Past attempts at social discovery on the web—bookmark-sharing services from the early social-web era are one reference point—showed appetite but left a gap after they faded. More recent platforms optimize feeds with opaque scores tuned for **recency and popularity**, which is a different goal from helping someone find **high-signal** work they might otherwise miss. This product’s longer arc points toward an **alternative feed** built around articulated structure, depth of engagement rather than vanity metrics, and user-visible controls—but it begins with something unassuming: helping you **find your way inside the page you already opened**.
+
+---
+
 ## Why the web is hard to read
 
 When you open a long article or technical document on the web, the browser gives you only a few basic tools. You can scroll, and you can use “find in page” to search for a word or phrase. Find in page typically shows you how many matches exist and lets you jump from one match to the next. That is helpful when you already know the exact wording you are looking for. It is much less helpful when you are exploring material you have never read before. In that situation you often do not know which keywords to type, and even when you find matches, the browser does not tell you where those matches sit in the overall length of the document or how densely they cluster in certain regions of the page.
 
-Reading on paper still has one advantage that the screen rarely copies well: a book gives you a felt sense of scale. You know roughly how long the piece is, where you are in it, and—if the publisher included them—a table of contents and an index point you toward sections and important terms. Web pages usually do not present themselves that way unless the author built a custom layout. The goal of this product is to bring some of that orientation and depth to ordinary web pages, inside the browser, without requiring every website to change how it is built.
+Reading on paper still has one advantage that the screen rarely copies well: a book gives you a felt sense of scale. You know roughly how long the piece is, where you are in it, and—if the publisher included them—a table of contents and an index point you toward sections and important terms. Web pages usually do not present themselves that way unless the author built a custom layout. This product aims to bring more of that orientation to ordinary pages and, where useful, to classify and index content so navigation—and eventually discovery—can feel closer to **using a well-made reference or library** than to staring at an undifferentiated scroll.
+
+---
+
+## Effortless participation
+
+Most people will not maintain elaborate curation habits on the web. Saving, tagging, and publicly sharing every interesting link is a minority behavior. The design bias here is to **lower the bar**: lightweight actions tied to reading itself (open the tool when you need it, skim with a map, accept compression when you want it) rather than a separate homework workflow. Modern language models make **compression** cheap enough that engaging with long-form material does not require committing to read every word first—which expands who can benefit from serious articles without pretending everyone has unlimited reading time.
 
 ---
 
 ## What this product is
 
-The product is a Chrome extension: a small program that adds capabilities to the Chrome browser when you choose to install it. Unlike a website, an extension can attach controls and logic next to the page you are viewing. In this case, the extension is focused on improving how you search within a page and how you understand the page’s structure and salient ideas over time.
-
-The work is planned in phases so that early versions deliver clear value even if you never connect to cloud services or use artificial intelligence. Later phases add smarter search, shared data across users, and discovery features. Everything is intended to hang together as one product rather than as unrelated tools.
+The product is a Chrome extension: a small program that adds capabilities to the Chrome browser when you choose to install it. Unlike a website, an extension can attach controls and logic next to the page you are viewing. **Find in page remains the spine**: improved search, a spatial map of the document, inferred sections, and statistical salience on top of optional AI for summaries and snippet extraction. Over time the same system can connect to shared derived data and feeds; the initial focus is **long-form web articles**, with room to integrate **other formats** (video, audio, newsletters) once the same primitives—structure, compression, quality signals—prove out in text.
 
 ---
 
@@ -80,14 +94,14 @@ When enough users engage deeply with the same pages, the product can store deriv
 
 A reader opening such a page could see how many snippets of certain types already exist from community activity, choose which types to surface, and optionally refresh with new model passes when they want a personal blend.
 
-Discovery inside the extension might include an explore area oriented toward topics inferred from what people actually engaged with, weighted toward signals of depth rather than raw popularity counts. A separate full-page view inside the extension could present a feed tailored to those interests. Collaborative filtering and more elaborate recommendation might appear only after enough people use the system that statistical patterns become meaningful.
+Discovery inside the extension might include an explore area oriented toward topics inferred from what people actually engaged with, weighted toward signals of depth rather than raw popularity counts. A separate full-page view inside the extension could present a feed tailored to those interests. Over time, recommendation can blend topic structure with collaborative signals once enough data exists—the objective remains **high signal-to-noise** and interpretable drivers rather than an opaque popularity contest.
 
 An optional email newsletter could summarize highly relevant articles, podcasts, or videos on a weekly rhythm for users who opt in. That channel would likely mature after simpler feeds prove their value.
+
+The same design instinct applies beyond articles: for example, video platforms often rank heavily toward **new and already-popular** items and toward **exploitation** of past watch patterns. An alternative approach—explicit dimensions (topics, quality proxies, exploration versus doubling down), grounded in what people chose to spend attention on—could surface **under-viewed quality** in a way users can understand and tune. That is illustrative of how the feed philosophy might extend as media types are added.
 
 ---
 
 ## How the pieces fit together as one product
 
-Early phases establish trust and utility through local orientation: map, density, headings, statistical term importance, and honest keyword search. Middle phases add interpretive search and personal organization. Later phases add network effects through shared derived data and thoughtful discovery, always attempting to privilege sustained attention over superficial metrics.
-
-Throughout, the extension remains anchored in the moment of reading a specific page, expanding outward only when you choose to sync, share, or explore further. That progression—from reading aid to knowledge system—is the arc the product is meant to follow.
+**Find in page and scroll-grounded navigation stay central**: they are how the product earns trust on every long page. On that foundation sit compression, typed snippets, libraries, shared layers, and eventually a discovery experience oriented toward **signal over noise** and **configurable** balance between exploration and familiarity. The arc runs from reading aid to a knowledge and discovery system—without asking users to leap there on day one.
