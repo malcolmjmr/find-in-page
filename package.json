@@ -1,0 +1,41 @@
+{
+  "name": "find-in-page",
+  "version": "1.0.0",
+  "description": "AI-powered reading assistant for Chrome. Find, summarize, and extract insights from long articles with a visual document map.",
+  "main": "index.js",
+  "type": "module",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/malcolmjmr/find-in-page.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/malcolmjmr/find-in-page/issues"
+  },
+  "homepage": "https://github.com/malcolmjmr/find-in-page#readme",
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^2.4.0",
+    "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "@types/chrome": "^0.1.40",
+    "@types/dompurify": "^3.0.5",
+    "svelte": "^5.55.5",
+    "svelte-check": "^4.4.7",
+    "tslib": "^2.8.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.10"
+  },
+  "dependencies": {
+    "dompurify": "^3.4.2",
+    "marked": "^18.0.3"
+  }
+}

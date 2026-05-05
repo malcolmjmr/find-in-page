@@ -1,2 +1,8 @@
 # Local-only (not for public repo): investor / strategy notes
 docs/business-strategy-vc.md
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/

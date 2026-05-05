@@ -1,0 +1,36 @@
+/* Match App.svelte theme tokens so body overscroll matches the shell */
+:root[data-fip-theme="moss"] {
+  --fip-bg: #141916;
+}
+
+:root[data-fip-theme="ember"] {
+  --fip-bg: #1a1513;
+}
+
+:root[data-fip-theme="clay"] {
+  --fip-bg: #181614;
+}
+
+/* Default before App mounts */
+:root {
+  --fip-bg: #141916;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--fip-bg);
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}

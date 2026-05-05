@@ -22,4 +22,13 @@ Core features work locally without sending page content to external services. Op
 
 ---
 
-This repository currently holds documentation only. Implementation will be added as the extension is built.
+## Development
+
+```bash
+npm install
+npm run dev    # Vite + CRXJS dev server (load unpacked from dist/)
+npm run build
+npm run check  # svelte-check + TypeScript
+```
+
+Load the extension in Chrome: **Extensions → Developer mode → Load unpacked** → select the `dist` folder after `npm run build`.
