@@ -82,7 +82,7 @@ This document defines the scope of a **single product** delivered in **phases**:
 | Snippet extraction via **prompt templates**, blended multi-type runs | **LLM** |
 | Section/document summaries | **LLM** |
 
-**Cost / privacy:** Avoid storing **full page text** in the aggregation platform; prefer **excerpts**, structured snippet payloads, and **normalized URL** keys for shared data (§12).
+**Cost / privacy:** Avoid storing **full page text** in the aggregation platform; prefer **excerpts**, structured snippet payloads, and **normalized URL** keys (treating URL variants as the same canonical address) for shared data (§12). See `glossary.md` for "Normalization," "Derived artifacts," and "Shared cache."
 
 ---
 

@@ -68,7 +68,9 @@ The business intent is that syncing your library to the cloud, using the product
 
 ## Phase two: prompts that behave like reusable search modes
 
-Later development introduces a distinct mode sometimes labeled fuzzy or semantic search, accessed separately from keyword search so users understand they are asking for interpretive help. You might type a prompt similar to how you would describe what you want to a person: for example, asking for practical implications, counterarguments, or concrete examples. The system sends appropriate excerpts from the page to a language model, which returns candidate snippets of text scored with a confidence value so results can be sorted.
+Later development introduces a distinct mode for **semantic search** (searching by meaning rather than exact keywords), accessed separately from keyword search so users understand they are asking for interpretive help. See `glossary.md` for definitions of "Semantic search," "Snippet," "Confidence score," and "Prompt template."
+
+You might type a prompt similar to how you would describe what you want to a person: for example, asking for practical implications, counterarguments, or concrete examples. The system sends appropriate excerpts from the page to a language model, which returns candidate snippets of text scored with a confidence value so results can be sorted.
 
 Prompts are organized by resource type so that a template tuned for news articles does not behave identically to one tuned for API documentation. Templates can receive automatic names based on the kind of snippet they tend to produce, and you can rename them. Older versions of a template may be retained so you can revert or compare if you refine your wording over time. You can select more than one snippet type and ask for a blended response that combines several perspectives in one pass.
 
