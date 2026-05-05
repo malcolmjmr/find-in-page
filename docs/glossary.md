@@ -14,7 +14,9 @@ This document defines terms used across the product documentation. First-time re
 
 **Table of contents (TOC)** — An outline showing the major sections of a document (typically derived from heading tags like H1, H2, etc.) and their positions along the scroll. Displayed on the horizontal map so users can see where sections fall in the overall length of the page.
 
-**Statistical index** — A computationally lightweight method (using techniques similar to TF-IDF, or "term frequency-inverse document frequency") to identify which terms in a document are relatively distinctive or important, without using AI. This helps users navigate by concept rather than only by exact keyword search.
+**Statistical index** — An intra-document method to identify relatively distinctive terms by analyzing term frequency and distribution across paragraphs within the same page. This computationally lightweight approach (similar in spirit to TF-IDF principles but applied within a single document) helps users navigate by concept rather than only by exact keyword search, without requiring AI or external corpora.
+
+**Viewport segments** — The horizontal document map divides the page into segments corresponding to viewport-sized spans of scroll progress. This provides a consistent, predictable representation of document length and match distribution.
 
 ---
 
@@ -34,7 +36,9 @@ This document defines terms used across the product documentation. First-time re
 
 **Semantic search / Fuzzy search** — Searching by meaning rather than exact keyword matching. For example, searching for "drawbacks" might find passages discussing "limitations," "concerns," or "problems" even when those exact words weren't typed. Implemented as a separate mode from literal keyword search.
 
-**Blended run** — Executing multiple prompt templates simultaneously on the same document and combining their results. For example, extracting both "key insights" and "practical implications" in a single operation.
+**Blended run** — Executing multiple prompt templates simultaneously on the same document and combining their results. For example, extracting both "key insights" and "practical implications" in a single operation. Selected via multi-select UI (horizontal list or wrapped chips).
+
+**Snippet-type picker** — A user interface element showing available snippet types as horizontal scrollable chips or wrapped chips, allowing multi-select before triggering extraction. Displays counts when shared cache data is available.
 
 **Bring your own key (BYOK)** — Allowing users to supply their own API credentials for AI services (like OpenAI) rather than paying the product to route requests. This reduces costs for the platform while still engaging users with the product's interface and workflows.
 
@@ -49,8 +53,6 @@ This document defines terms used across the product documentation. First-time re
 **Derived artifacts** — Structured data extracted or generated from web pages: summaries, tables of contents, snippet-type counts, statistical indices, etc. These are stored and shared rather than storing full page text, respecting both cost and privacy constraints.
 
 **Shared cache / Shared layer** — A database of derived artifacts keyed by normalized URLs, allowing subsequent visitors to the same page to benefit from AI processing done by earlier users, reducing redundant computation and cost.
-
-**Snippet-type picker** — A user interface element showing which types of AI-extracted content (insights, counterarguments, examples, etc.) are available for the current page, including counts of how many snippets of each type exist in the shared cache.
 
 **Active tab permission** — A Chrome extension permission model where the extension only accesses the webpage the user is currently viewing, and only after explicit user action (like clicking the extension icon). This avoids background surveillance of all browsing.
 
@@ -79,6 +81,8 @@ This document defines terms used across the product documentation. First-time re
 **Review workflow** — A spaced repetition-like system where saved high-importance snippets are resurfaced periodically for active recall and progressive summarization. Focused on durable understanding rather than mere storage.
 
 **Progressive summarization** — Building multiple "layers" of summary for saved content over time: from full excerpt → bullet points → one-sentence gist. Allows reviewing at the appropriate depth based on how well the content is remembered.
+
+**Archive** — Moving saved items out of active review queues while preserving them for reference. One of the exit options from the review workflow (along with marking confident).
 
 ---
 

@@ -25,10 +25,10 @@ A longer-term aim is a **high signal-to-noise feed**: recommendations grounded i
 
 ---
 
-## Phase 1 — Find, Map, Density, TOC, Index (MVP)
+## Phase 1 — Find, Map, Density, TOC, Index, Keyboard Shortcuts (MVP)
 
 ### Strategic intent
-Prove that scroll-native orientation inside the page is meaningfully better than stock find-in-page for unfamiliar documents. Establish habit formation and gather feedback without requiring accounts, cloud sync, or AI. Demonstrate technical feasibility of DOM analysis, scroll mapping, and responsive layout handling.
+Prove that scroll-native orientation inside the page is meaningfully better than stock find-in-page for unfamiliar documents. Establish habit formation and gather feedback without requiring accounts, cloud sync, or AI. Demonstrate technical feasibility of DOM analysis and scroll mapping.
 
 ### What we ship
 
@@ -38,11 +38,10 @@ Prove that scroll-native orientation inside the page is meaningfully better than
 
 **Horizontal document map**
 - A visual bar beneath the search field representing full document length relative to viewport
-- Segments corresponding to viewport-sized spans of the scroll
+- **Viewport segments only** — the map consistently uses viewport-sized spans
 - Match positions projected onto the bar
 - **Match density**: stronger visual emphasis where hits cluster (heatmap-style)
 - **Click-to-jump**: clicking the bar scrolls to that position
-- Refresh on zoom or layout changes to maintain alignment
 
 **Table of contents on the map**
 - Infer structure from heading tags (H1, H2, etc.) where present
@@ -50,9 +49,15 @@ Prove that scroll-native orientation inside the page is meaningfully better than
 - Show the "skeleton" of the article against its full length
 
 **Statistical term index**
-- Identify relatively distinctive terms using lightweight statistical methods (similar to how search engines assess term importance)
+- Identify relatively distinctive terms using intra-document statistical methods (analyzing term frequency and distribution across paragraphs within the same page)
 - No AI required; computationally efficient
 - Helps navigate by concept, not only exact keyword
+
+**Keyboard shortcuts**
+- Next/previous match navigation
+- Toggle map visibility
+- Activate/focus search field
+- Efficient keyboard-driven workflow without mouse dependency
 
 **Privacy and activation model**
 - Explicit user activation (clicking toolbar icon) before any page access
@@ -62,8 +67,9 @@ Prove that scroll-native orientation inside the page is meaningfully better than
 ### Success criteria (proceed to Phase 2 if met)
 - Users return to the extension on long pages (repeat activation within 7 days)
 - Map and find used together (not just traditional find without the map)
+- Keyboard shortcuts actively used by power users
 - Positive qualitative feedback on orientation value
-- Technical stability: map refresh works across zoom levels and page types
+- Technical stability across page types
 
 ### Not in this phase
 - AI-powered features of any kind
@@ -102,14 +108,16 @@ Add meaning-oriented search and extraction that keyword search cannot produce. V
 - **Versioning**: prior versions retained for rollback or comparison
 - **Blended runs**: execute multiple templates simultaneously, combine results
 
+**Snippet-type picker UI**
+- Horizontal scrollable list or wrapped chips showing available snippet types
+- Visual indication of which types are selected for blended runs
+- One-click selection/deselection
+- Preview of what each template extracts (example or description)
+
 **Compression: summarization and extraction**
 - Section-level and document-level summaries
 - Typed snippet extraction using templates
 - Gated by user choice: BYOK, subscription-managed routing, or local model
-
-**Map evolution**
-- Semantic results can also project onto the horizontal map (future iteration)
-- Density visualization extends to AI-extracted insights
 
 **Commercial model solidifies**
 - Clear value exchange: free deterministic features; paid AI usage (usage-based for hosted, BYOK for self-supplied)
@@ -132,18 +140,18 @@ Add meaning-oriented search and extraction that keyword search cannot produce. V
 ### User journey example
 **Bob, a product manager, researching competitive landscape**
 
-Bob opens a 4,000-word industry analysis. He activates the extension and switches to "semantic" mode. He selects his saved template: "Extract competitive positioning claims with evidence."
+Bob opens a 4,000-word industry analysis. He activates the extension and switches to "semantic" mode. He sees a row of chips: "Key insights", "Counterarguments", "Practical implications", "Competitive positioning". He selects "Competitive positioning" and "Key insights" chips, which highlight to show they're active.
 
-The system sends excerpts to an AI (using his BYOK credentials) and returns 5 snippets with confidence scores. The highest-confidence snippet identifies how a competitor positions against his own product—information he wouldn't have found with keyword search because the article uses different terminology.
+He clicks "Extract" and the system sends excerpts to an AI (using his BYOK credentials) and returns blended results with confidence scores. The highest-confidence snippet identifies how a competitor positions against his own product—information he wouldn't have found with keyword search because the article uses different terminology.
 
 He saves the template result to his personal library. He hasn't paid the platform for AI credits—he brought his own key—but he's now engaged with the product's workflow and interface.
 
 ---
 
-## Phase 3 — Libraries, Community Prompts, and Review
+## Phase 3 — Libraries, Community Prompts, Review, Mobile Web
 
 ### Strategic intent
-Make extraction patterns reusable and improvable over time. Build retention through personal organization and spaced review. Seed community quality through gated sharing (proven private use before publication). Establish that "saving everything" is not the goal—intelligent triage is.
+Make extraction patterns reusable and improvable over time. Build retention through personal organization and spaced review. Seed community quality through gated sharing (proven private use before publication). Establish that "saving everything" is not the goal—intelligent triage is. Launch mobile web experience to validate cross-device engagement before native investment.
 
 ### What we ship
 
@@ -151,6 +159,7 @@ Make extraction patterns reusable and improvable over time. Build retention thro
 - Saved prompt templates with full versioning
 - Saved snippets with metadata: source URL, extraction type, confidence, date
 - Tagging and lightweight organization (not heavy manual curation)
+- Search across personal library (find saved snippets and templates)
 
 **Community directory (quality-gated)**
 - Templates become shareable only after **consistent private use** (threshold: e.g., 10+ uses by creator)
@@ -163,24 +172,31 @@ Make extraction patterns reusable and improvable over time. Build retention thro
 - Undo and delete capabilities throughout
 
 **Review workflow**
-- **High-threshold filtering**: only top-tier saves (e.g., "love" not just "like") enter review queue
+- **High-threshold filtering**: only top-tier saves (e.g., "love" vs "like") enter review queue
 - Default cadence: weekly (not daily overwhelm, not monthly forgetting)
 - **Progressive summarization**: user builds layered summaries over time (full → bullets → one-liner)
 - Active recall prompts before revealing saved snippet
-- Exit options: mark confident, archive, snooze
+- Exit options: mark confident or archive
+
+**Mobile web experience**
+- Responsive web interface for feed browsing and queue management
+- View saved snippets and review queue on mobile
+- Basic audio playback (text-to-speech for saved articles)
+- Cross-device sync begins (mobile web shares state with desktop extension)
 
 ### Success criteria (proceed to Phase 4 if met)
 - Users actively maintain and refine personal templates (not just use defaults)
 - Community templates show organic adoption without gaming
 - Review workflow feels rewarding, not burdensome (qualitative + retention data)
 - High-signal saves correlate with return visits to source material
+- Mobile web engagement validates cross-device demand
 
 ### Not in this phase
 - Public shared cache (per-user only)
 - Cross-user derived data
 - Discovery feed
 - Newsletter
-- Mobile
+- Native mobile apps
 
 ### User journey example
 **Carol, a researcher, building a reusable reading practice**
@@ -191,12 +207,14 @@ Over two weeks, 50 other researchers adopt her template. She sees anonymized sig
 
 Meanwhile, Carol has "loved" 12 snippets from various papers. Each Sunday, the review workflow surfaces 2-3 of these for her attention. For one methodological critique, she adds a one-sentence summary layer. For another, she realizes she no longer needs it and archives it. Her review queue stays manageable while her understanding deepens.
 
+On her commute, Carol opens the mobile web interface and reviews two saved snippets using text-to-speech. Her progress syncs to her desktop extension for when she's back at her desk.
+
 ---
 
-## Phase 4 — Shared Cache, Explore, and Feed
+## Phase 4 — Shared Cache, Explore, Feed, Native Mobile
 
 ### Strategic intent
-Create network effects: shared derived data reduces redundant AI computation and improves latency. Discovery surfaces begin to function as an alternative feed with interpretable ranking. Prove that depth-of-engagement signals produce higher signal-to-noise than popularity-only algorithms.
+Create network effects: shared derived data reduces redundant AI computation and improves latency. Discovery surfaces begin to function as an alternative feed with interpretable ranking. Prove that depth-of-engagement signals produce higher signal-to-noise than popularity-only algorithms. Launch native mobile apps after mobile web validates engagement patterns.
 
 ### What we ship
 
@@ -208,7 +226,7 @@ Create network effects: shared derived data reduces redundant AI computation and
 
 **Snippet-type picker**
 - When opening a cached page, see which snippet types exist and how many
-- Easy selection of both public (community) and personal templates
+- Horizontal list or wrapped chips for easy selection
 - One-click refresh for new AI passes when personal blend is desired
 
 **Explore and feed**
@@ -222,33 +240,39 @@ Create network effects: shared derived data reduces redundant AI computation and
 - Weekly digest of highly relevant articles, podcasts, videos
 - Grounded in explicit engagement graph, not mass popularity
 
+**Native mobile apps**
+- Cross-device sync with desktop extension
+- Queue management and feed browsing
+- Audio consumption (text-to-speech, background playback)
+- Offline access to saved snippets
+
 ### Success criteria (proceed to Phase 5 if met)
 - Shared cache hit rates reduce per-user AI costs meaningfully
-- Feed earns time against incumbent algorithms ( qualitative preference + time-spent metrics)
+- Feed earns time against incumbent algorithms (qualitative preference + time-spent metrics)
 - Users configure and understand ranking (not opaque black box)
 - Discovery drives reactivation of dormant users
+- Native app engagement justifies maintenance overhead
 
 ### Not in this phase
-- Video/audio integration (preparation only)
+- Video/audio integration for other platforms (preparation only)
 - Advanced collaborative filtering (basic only)
 - Push notifications
-- Mobile apps (mobile web preparation only)
 
 ### User journey example
 **David, opening an article others have already processed**
 
-David clicks the extension on a long-form piece about climate policy. The picker shows: "Key insights (7 snippets from community), Practical implications (3), Counterarguments (4)."
+David clicks the extension on a long-form piece about climate policy. The picker shows chips: "Key insights (7)", "Practical implications (3)", "Counterarguments (4)". He selects "Key insights" and "Counterarguments" chips.
 
-He selects "Key insights" and "Counterarguments" for a blended view. The results appear instantly—no AI call needed—because others have already processed this URL. He refreshes with his personal "policy implications" template for his specific angle.
+The results appear instantly—no AI call needed—because others have already processed this URL. He refreshes with his personal "policy implications" template for his specific angle.
 
-Later, he opens the feed view. He's configured his slider toward "explore" this week. The feed surfaces an under-viewed analysis on a related topic that never appeared in his usual sources. He saves it; it enters his review queue for next week.
+Later, he opens the feed view on his phone during a commute. He's configured his slider toward "explore" this week. The feed surfaces an under-viewed analysis on a related topic that never appeared in his usual sources. He saves it; it enters his review queue for Sunday.
 
 ---
 
 ## Phase 5 — Deeper Recommendation and Additional Media
 
 ### Strategic intent
-Extend proven patterns to video, audio, and other formats where incumbent feeds optimize for exploitation and mass popularity rather than quality and user control. Leverage accumulated engagement graph and interpretable ranking system.
+Extend proven patterns to video, audio, and other formats where incumbent feeds optimize for exploitation and mass popularity rather than quality and user control. Leverage accumulated engagement graph and interpretable ranking system. Advanced recommendation when data density supports it.
 
 ### What we ship (contingent on Phase 4 success)
 
@@ -267,11 +291,6 @@ Extend proven patterns to video, audio, and other formats where incumbent feeds 
 - Newsletter article extraction and ranking
 - Unified queue across media types
 
-**Mobile experience**
-- Feed and queue management from phone
-- Audio consumption (text-to-speech for saved articles)
-- Cross-device sync (now justified by engagement depth)
-
 ### Success criteria
 - Media expansion feels like natural extension, not feature bloat
 - Quality ranking maintains high SNR across formats
@@ -289,7 +308,7 @@ Extend proven patterns to video, audio, and other formats where incumbent feeds 
 
 Elena checks her feed on the subway. A 45-minute podcast episode appears, flagged because: (a) topic matches her engagement patterns, (b) AI-extracted insights suggest high relevance, (c) community engagement depth is strong despite modest view count.
 
-She queues it for her evening walk. She also sees a saved article from her desktop session, now available in audio form. She has 20 minutes; she chooses the compressed audio version. Her review queue syncs across devices; Sunday's review session will surface what she saved today.
+She queues it for her evening walk. She also sees a saved article from her desktop session, now available in native audio form with offline playback. She has 20 minutes; she chooses the compressed audio version. Her review queue syncs across devices; Sunday's review session will surface what she saved today.
 
 ---
 
@@ -303,22 +322,22 @@ We proceed to the next phase only when the previous phase demonstrates:
 4. **Strategic readiness**: Foundation exists for the next layer (e.g., user base for community features, engagement data for ranking)
 
 Explicit decision points:
-- **Phase 1 → 2**: Map and find drive return visits; AI cost structure is modeled
+- **Phase 1 → 2**: Map and find drive return visits; keyboard shortcuts used; AI cost structure is modeled
 - **Phase 2 → 3**: AI features justify their cost; users create and refine personal templates
-- **Phase 3 → 4**: Community templates show organic quality; review workflow retains users
-- **Phase 4 → 5**: Shared cache reduces costs measurably; feed earns time against alternatives
+- **Phase 3 → 4**: Community templates show organic quality; review workflow retains users; mobile web engagement validates cross-device demand
+- **Phase 4 → 5**: Shared cache reduces costs measurably; feed earns time against alternatives; native mobile justifies investment
 
 ---
 
 ## What Success Looks Like at Each Stage
 
-**Phase 1**: People return to the extension on long pages and use the **map and find together** as a navigation system.
+**Phase 1**: People return to the extension on long pages and use the **map and find together** as a navigation system. Keyboard shortcuts enable efficient workflows.
 
-**Phase 2**: **Snippet and compression** flows justify their cost, feel anchored to the page (not floating), and improve retention over Phase 1.
+**Phase 2**: **Snippet and compression** flows justify their cost, feel anchored to the page (not floating), and improve retention over Phase 1. Snippet-type picker UI feels intuitive.
 
-**Phase 3**: **Templates and review** feel rewarding and manageable, not like additional homework. Users organically improve and share extraction patterns.
+**Phase 3**: **Templates and review** feel rewarding and manageable, not like additional homework. Users organically improve and share extraction patterns. **Mobile web** validates cross-device engagement.
 
-**Phase 4**: **Shared layers** measurably reduce redundant work and cost; the **feed** earns meaningful time against incumbent algorithms by delivering higher signal-to-noise.
+**Phase 4**: **Shared layers** measurably reduce redundant work and cost; the **feed** earns meaningful time against incumbent algorithms by delivering higher signal-to-noise. **Native mobile** extends engagement.
 
 **Phase 5+**: The product remains **trustworthy**, **interpretable**, and **financially sustainable** as scope expands across media types and devices.
 
@@ -331,7 +350,7 @@ Explicit decision points:
 - **Social pressure**: No public leaderboards, no follower counts, no performative sharing
 - **Review overload**: Never queue every saved item for review; keep thresholds high
 - **Opaque algorithms**: Ranking inputs remain user-visible and tunable where possible
-- **Premature scale**: No collaborative filtering before data supports it; no video before text primitives prove out
+- **Premature scale**: No collaborative filtering before data supports it; no video before text primitives prove out; no native mobile before mobile web validates
 
 ---
 
