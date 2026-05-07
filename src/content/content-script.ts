@@ -5,6 +5,7 @@ import type {
   MapSegment,
   MsgResponse,
   MsgToContent,
+  PageInfoMeta,
   PageSnapshot,
   TocEntry,
 } from '../messages/protocol'
@@ -424,6 +425,205 @@ function getPageExcerpts(maxChars: number, maxParagraphs: number): {
   return { excerpts, title, url: location.href }
 }
 
+function resolvePageUrl(href: string): string {
+  const t = href.trim()
+  if (!t) return ''
+  try {
+    return new URL(t, location.href).href
+  } catch {
+    return ''
+  }
+}
+
+function metaContent(attr: 'property' | 'name', key: string): string {
+  const el = document.querySelector(`meta[${attr}="${key}"]`)
+  const c = el?.getAttribute('content')?.trim()
+  return c ?? ''
+}
+
+function pickDocumentImageUrl(): string {
+  const keys = [
+    'og:image',
+    'og:image:url',
+    'twitter:image',
+    'twitter:image:src',
+  ] as const
+  for (const k of keys) {
+    const prop = metaContent('property', k)
+    if (prop) return resolvePageUrl(prop)
+    const name = metaContent('name', k)
+    if (name) return resolvePageUrl(name)
+  }
+  return ''
+}
+
+function parseSizeArea(sizes: string | null): number {
+  if (!sizes) return 0
+  const m = /^(\d+)\s*x\s*(\d+)$/i.exec(sizes.trim())
+  if (!m) return 0
+  return Number(m[1]) * Number(m[2])
+}
+
+function pickFaviconUrl(): string {
+  const candidates = document.querySelectorAll(
+    'link[rel~="icon" i], link[rel="shortcut icon" i], link[rel="apple-touch-icon" i]',
+  )
+  let bestHref = ''
+  let bestArea = -1
+  for (const link of candidates) {
+    const href = link.getAttribute('href')?.trim()
+    if (!href) continue
+    const abs = resolvePageUrl(href)
+    if (!abs) continue
+    const area = parseSizeArea(link.getAttribute('sizes'))
+    const rank = link.getAttribute('rel')?.toLowerCase().includes('apple') ? area + 1e6 : area
+    if (rank >= bestArea) {
+      bestArea = rank
+      bestHref = abs
+    }
+  }
+  if (bestHref) return bestHref
+  try {
+    return new URL('/favicon.ico', location.origin).href
+  } catch {
+    return ''
+  }
+}
+
+function pickAuthorNameFromMeta(): string {
+  const pairs: [string, string][] = [
+    ['name', 'author'],
+    ['name', 'citation_author'],
+    ['property', 'article:author'],
+    ['property', 'og:article:author'],
+    ['name', 'sailthru.author'],
+  ]
+  for (const [attr, key] of pairs) {
+    const v = metaContent(attr as 'name' | 'property', key)
+    if (v) return v.replace(/\s+/g, ' ').trim()
+  }
+  return ''
+}
+
+function isObj(x: unknown): x is Record<string, unknown> {
+  return typeof x === 'object' && x !== null && !Array.isArray(x)
+}
+
+function asString(x: unknown): string {
+  return typeof x === 'string' && x.trim() ? x.trim() : ''
+}
+
+function imageUrlFromLd(value: unknown): string {
+  if (typeof value === 'string') return resolvePageUrl(value)
+  if (isObj(value)) {
+    const u = asString(value.url)
+    if (u) return resolvePageUrl(u)
+  }
+  return ''
+}
+
+function collectLdNodes(o: unknown, out: Record<string, unknown>[]) {
+  if (Array.isArray(o)) {
+    for (const x of o) collectLdNodes(x, out)
+    return
+  }
+  if (!isObj(o)) return
+  out.push(o)
+  for (const v of Object.values(o)) collectLdNodes(v, out)
+}
+
+/** Best-effort author name / image from JSON-LD (prefer Article author, then Person). */
+function pickFromJsonLd(): { authorName: string; authorImageUrl: string } {
+  const scripts = document.querySelectorAll('script[type="application/ld+json"]')
+  for (const node of scripts) {
+    let data: unknown
+    try {
+      data = JSON.parse(node.textContent || '')
+    } catch {
+      continue
+    }
+    const nodes: Record<string, unknown>[] = []
+    collectLdNodes(data, nodes)
+    for (const cur of nodes) {
+      const type = asString(cur['@type']).toLowerCase()
+      if (
+        type.includes('newsarticle') ||
+        type.includes('article') ||
+        type.includes('blogposting')
+      ) {
+        const author = cur.author
+        if (typeof author === 'string' && author.trim()) {
+          return { authorName: author.trim(), authorImageUrl: '' }
+        }
+        if (isObj(author)) {
+          const name = asString(author.name)
+          const img = imageUrlFromLd(author.image)
+          if (name || img) return { authorName: name, authorImageUrl: img }
+        }
+        if (Array.isArray(author) && author[0]) {
+          const a0 = author[0]
+          if (typeof a0 === 'string' && a0.trim()) return { authorName: a0.trim(), authorImageUrl: '' }
+          if (isObj(a0)) {
+            const name = asString(a0.name)
+            const img = imageUrlFromLd(a0.image)
+            if (name || img) return { authorName: name, authorImageUrl: img }
+          }
+        }
+      }
+    }
+    for (const cur of nodes) {
+      const type = asString(cur['@type']).toLowerCase()
+      if (type.includes('person')) {
+        const name = asString(cur.name)
+        const img =
+          imageUrlFromLd(cur.image) ||
+          (typeof cur.image === 'string' ? resolvePageUrl(cur.image) : '')
+        if (name || img) return { authorName: name, authorImageUrl: img }
+      }
+    }
+  }
+  return { authorName: '', authorImageUrl: '' }
+}
+
+function pickPublishedAt(): string {
+  const keys = [
+    'article:published_time',
+    'datePublished',
+    'og:published_time',
+    'publish_date',
+  ] as const
+  for (const k of keys) {
+    const prop = metaContent('property', k)
+    if (prop) return prop
+    const name = metaContent('name', k)
+    if (name) return name
+  }
+  const t = document.querySelector('article time[datetime]')?.getAttribute('datetime')?.trim()
+  return t ?? ''
+}
+
+function collectPageInfo(): PageInfoMeta {
+  const title = document.title || ''
+  const url = location.href
+  const documentImageUrl = pickDocumentImageUrl()
+  const faviconUrl = pickFaviconUrl()
+  let authorName = pickAuthorNameFromMeta()
+  let authorImageUrl = ''
+  const ld = pickFromJsonLd()
+  if (!authorName && ld.authorName) authorName = ld.authorName
+  if (ld.authorImageUrl) authorImageUrl = ld.authorImageUrl
+  const publishedAt = pickPublishedAt()
+  return {
+    title,
+    url,
+    documentImageUrl,
+    faviconUrl,
+    authorName,
+    authorImageUrl,
+    publishedAt,
+  }
+}
+
 function onMessage(msg: MsgToContent): MsgResponse {
   if (msg.type === 'PING') {
     return { ok: true, url: location.href }
@@ -470,6 +670,9 @@ function onMessage(msg: MsgToContent): MsgResponse {
     const chunks = getReadingChunks()
     const title = document.title || ''
     return { ok: true, chunks, title, url: location.href }
+  }
+  if (msg.type === 'GET_PAGE_INFO') {
+    return { ok: true, ...collectPageInfo() }
   }
   if (msg.type === 'EXTENSION_COMMAND') {
     if (msg.command === 'find-next') {

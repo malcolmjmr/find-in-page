@@ -56,14 +56,14 @@
 <div class="fip-snippets">
   {#if !aiEnabled || !hasKey}
     <p class="fip-muted">
-      Add an API key in Settings to extract snippets. Pick a provider and model in Settings, then run extraction here.
+      Add an API key in Settings to extract highlights. Pick a provider and model in Settings, then run extraction here.
     </p>
   {:else}
     <p class="fip-muted">
-      Snippets use meaning and page excerpts. Pick modes below, then extract.
+      Highlights use meaning and page excerpts. Pick modes below, then extract.
     </p>
 
-    <div class="fip-chips" role="group" aria-label="Snippet types">
+    <div class="fip-chips" role="group" aria-label="Highlight types">
       {#each templates as t}
         <button
           type="button"
@@ -112,7 +112,7 @@
         {/each}
       </div>
     {:else if !loading && !err}
-      <p class="fip-muted">Run extraction to see snippets here.</p>
+      <p class="fip-muted">Run extraction to see highlights here.</p>
     {/if}
   {/if}
 </div>

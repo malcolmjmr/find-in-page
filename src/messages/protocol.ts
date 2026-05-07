@@ -75,6 +75,7 @@ export type MsgGetPageExcerpts = {
   maxParagraphs: number
 }
 export type MsgGetReadingChunks = { type: 'GET_READING_CHUNKS' }
+export type MsgGetPageInfo = { type: 'GET_PAGE_INFO' }
 export type MsgSetPreferredSurface = {
   type: 'SET_PREFERRED_SURFACE'
   surface: Surface
@@ -92,6 +93,7 @@ export type MsgUiToBg =
   | MsgBuildIndexOnly
   | MsgGetPageExcerpts
   | MsgGetReadingChunks
+  | MsgGetPageInfo
   | MsgSetPreferredSurface
   | MsgOpenSidePanel
 
@@ -132,6 +134,20 @@ export type RespReadingChunks = {
   url: string
 }
 
+/** Open Graph / meta fields scraped in the tab; optional strings may be empty. */
+export type PageInfoMeta = {
+  title: string
+  url: string
+  documentImageUrl: string
+  faviconUrl: string
+  authorName: string
+  authorImageUrl: string
+  /** ISO-like string from meta when present, else empty */
+  publishedAt: string
+}
+
+export type RespPageInfo = { ok: true } & PageInfoMeta
+
 export type MsgResponse =
   | RespPing
   | RespPingContent
@@ -141,6 +157,7 @@ export type MsgResponse =
   | RespMapSnapshot
   | RespExcerpts
   | RespReadingChunks
+  | RespPageInfo
 
 export type ColorTheme = 'moss' | 'ember' | 'clay'
 

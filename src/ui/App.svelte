@@ -6,17 +6,22 @@
     DEFAULT_SETTINGS,
     type FindResult,
     type IndexTerm,
+    type PageInfoMeta,
     type SemanticSnippet,
     type StoredSettings,
     type ColorTheme,
     type TocEntry,
   } from "../messages/protocol";
-  import { AI_PROVIDER_PRESETS, presetForProvider } from "./ai-providers";
-  import SearchBar from "./SearchBar.svelte";
+  import { presetForProvider } from "./ai-providers";
+  import MainTopBar from "./MainTopBar.svelte";
+  import PlaylistScreen from "./PlaylistScreen.svelte";
+  import SettingsScreen from "./SettingsScreen.svelte";
+  import PageInfo from "./PageInfo.svelte";
   import DocumentMap from "./DocumentMap.svelte";
-  import IndexPanel from "./IndexPanel.svelte";
   import SummaryPage from "./SummaryPage.svelte";
+  import TopicsPage from "./TopicsPage.svelte";
   import SnippetsPage from "./SnippetsPage.svelte";
+  import ExplorePage from "./ExplorePage.svelte";
   import { onMount } from "svelte";
   import {
     getDefaultTemplates,
@@ -28,12 +33,6 @@
 
   const { surface }: { surface: Surface } = $props();
 
-  const AI_PROVIDER_ORDER = [
-    "openai",
-    "gemini",
-    "anthropic",
-    "kimi",
-  ] as const satisfies readonly AiProviderId[];
   const CUSTOM_MODEL = "__custom__";
   /** Pre-rename storage key; migrated on load, removed on save. */
   const LEGACY_API_KEY_STORAGE = "openaiKey";
@@ -45,7 +44,7 @@
   let result = $state<FindResult | null>(null);
   let query = $state("");
   let preferredSurface = $state<Surface>(DEFAULT_SETTINGS.preferredSurface);
-  let screen = $state<"main" | "settings">("main");
+  let screen = $state<"main" | "settings" | "playlist">("main");
   let aiEnabled = $state(false);
   let apiKey = $state("");
   let aiProvider = $state<AiProviderId>(DEFAULT_SETTINGS.aiProvider);
@@ -68,16 +67,40 @@
   let playbackScrollRatio = $state<number | null>(null);
   let listenPageTitle = $state("");
 
+  function emptyPageInfo(): PageInfoMeta {
+    return {
+      title: "",
+      url: "",
+      documentImageUrl: "",
+      faviconUrl: "",
+      authorName: "",
+      authorImageUrl: "",
+      publishedAt: "",
+    };
+  }
+
+  let pageInfo = $state<PageInfoMeta>(emptyPageInfo());
+
   let tts: TtsPlayback | null = null;
 
   const elapsedFormatted = $derived(formatListenTime(listenElapsed));
   const totalFormatted = $derived(formatListenTime(listenTotal));
 
+  const exploreSiteLabel = $derived.by(() => {
+    const u = (pageInfo.url || activePageUrl).trim();
+    if (!u) return "";
+    try {
+      return new URL(u).hostname;
+    } catch {
+      return "";
+    }
+  });
+
   const tabs = [
     { label: "Summary", icon: "overview" },
-    { label: "Sections", icon: "segment" },
-    { label: "Terms", icon: "dictionary" },
-    { label: "Snippets", icon: "ink_highlighter" },
+    { label: "Topics", icon: "topic" },
+    { label: "Highlights", icon: "ink_highlighter" },
+    { label: "Related", icon: "web_stories" },
   ] as const;
 
   async function loadSettings() {
@@ -226,8 +249,35 @@
     listenElapsed = 0;
     listenTotal = 0;
     playbackScrollRatio = null;
+    pageInfo = emptyPageInfo();
     const r = await sendToBackground({ type: "BUILD_INDEX_ONLY" });
-    if (r.ok !== false && "result" in r) result = r.result;
+    if (r.ok !== false && "result" in r) {
+      result = r.result;
+      const pi = await sendToBackground({ type: "GET_PAGE_INFO" });
+      if (pi.ok === true && "documentImageUrl" in pi) {
+        pageInfo = {
+          title: pi.title,
+          url: pi.url,
+          documentImageUrl: pi.documentImageUrl,
+          faviconUrl: pi.faviconUrl,
+          authorName: pi.authorName,
+          authorImageUrl: pi.authorImageUrl,
+          publishedAt: pi.publishedAt,
+        };
+      }
+      void preloadListenChunks();
+    }
+  }
+
+  async function preloadListenChunks(): Promise<void> {
+    if (!tts || !connected) return;
+    if (tts.hasContent()) return;
+    const r = await sendToBackground({ type: "GET_READING_CHUNKS" });
+    if (r.ok === false || !("chunks" in r)) return;
+    tts.setChunks(r.chunks);
+    listenPageTitle = r.title;
+    listenTotal = tts.getTotalSeconds();
+    listenElapsed = 0;
   }
 
   async function findNext() {
@@ -381,10 +431,6 @@
     tts.play();
   }
 
-  function seekListen(seconds: number) {
-    tts?.seekBySeconds(seconds);
-  }
-
   async function setListenRate(rate: number) {
     if (!tts) return;
     await tts.setRate(rate);
@@ -409,116 +455,26 @@
 
 <div class="fip-shell fip-surface-{surface}" data-fip-theme={colorTheme}>
   {#if screen === "settings"}
-    <div class="fip-settings-screen">
-      <div class="fip-settings-head">
-        <button
-          type="button"
-          class="fip-btn ghost"
-          onclick={() => (screen = "main")}>← Back</button
-        >
-      </div>
-
-      <label class="fip-field">
-        <span>Toolbar opens</span>
-        <select
-          value={preferredSurface}
-          onchange={(e) =>
-            void setPreferredSurface(
-              (e.currentTarget as HTMLSelectElement).value as Surface,
-            )}
-        >
-          <option value="popup">Popup</option>
-          <option value="sidepanel">Side panel</option>
-        </select>
-      </label>
-      <p class="fip-hint">
-        Whether the toolbar icon opens this popup or the side panel.
-      </p>
-
-      <label class="fip-field">
-        <span>Color theme</span>
-        <select bind:value={colorTheme}>
-          <option value="moss">Moss</option>
-          <option value="ember">Ember</option>
-          <option value="clay">Clay</option>
-        </select>
-      </label>
-
-      <label class="fip-check">
-        <input type="checkbox" bind:checked={aiEnabled} />
-        Enable AI features
-      </label>
-
-      <label class="fip-field">
-        <span>AI provider</span>
-        <select
-          value={aiProvider}
-          onchange={(e) =>
-            applyAiProvider(
-              (e.currentTarget as HTMLSelectElement).value as AiProviderId,
-            )}
-        >
-          {#each AI_PROVIDER_ORDER as id}
-            <option value={id}>{AI_PROVIDER_PRESETS[id].label}</option>
-          {/each}
-        </select>
-      </label>
-      <p class="fip-hint">
-        <a
-          class="fip-settings-link"
-          href={presetForProvider(aiProvider).apiKeyUrl}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Get API key — {presetForProvider(aiProvider).label}
-        </a>
-      </p>
-
-      <label class="fip-field">
-        <span>Model</span>
-        <select
-          value={modelPickerSelect}
-          onchange={(e) => {
-            const v = (e.currentTarget as HTMLSelectElement).value;
-            if (v === CUSTOM_MODEL) return;
-            aiModel = v;
-          }}
-        >
-          {#each presetForProvider(aiProvider).models as m}
-            <option value={m.id}>{m.label}</option>
-          {/each}
-          <option value={CUSTOM_MODEL}>Custom model id…</option>
-        </select>
-      </label>
-      {#if modelPickerSelect === CUSTOM_MODEL}
-        <label class="fip-field">
-          <span>Custom model id</span>
-          <input type="text" bind:value={aiModel} autocomplete="off" />
-        </label>
-      {/if}
-
-      {#if aiProvider === "openai" || aiProvider === "kimi"}
-        <label class="fip-field">
-          <span>API base URL</span>
-          <input type="url" bind:value={apiBaseUrl} autocomplete="off" />
-        </label>
-        <p class="fip-hint">
-          OpenAI-compatible root URL (no path after the host). For Kimi in
-          mainland China you can use https://api.moonshot.cn.
-        </p>
-      {/if}
-
-      <label class="fip-field">
-        <span>API key</span>
-        <input type="password" bind:value={apiKey} autocomplete="off" />
-      </label>
-
-      <button
-        type="button"
-        class="fip-btn primary"
-        onclick={() => void saveSettings()}>Save</button
-      >
-    </div>
+    <SettingsScreen
+      onBack={() => (screen = "main")}
+      {preferredSurface}
+      onPreferredSurfaceChange={(s) => void setPreferredSurface(s)}
+      bind:colorTheme
+      bind:aiEnabled
+      {aiProvider}
+      onAiProviderChange={applyAiProvider}
+      {modelPickerSelect}
+      bind:aiModel
+      bind:apiBaseUrl
+      bind:apiKey
+      onSave={() => void saveSettings()}
+    />
+  {:else if screen === "playlist"}
+    <PlaylistScreen
+      onBack={() => (screen = "main")}
+      queueTitle={listenPageTitle || pageInfo.title}
+      pageUrl={pageInfo.url || activePageUrl}
+    />
   {:else if !connected}
     <p class="fip-banner error" role="status">
       {#if error}
@@ -531,58 +487,41 @@
       >
     </p>
   {:else}
-    <div class="fip-top-row">
-      <div class="fip-search-wrap">
-        <SearchBar
-          bind:query
-          {surface}
-          onNext={() => void findNext()}
-          onPrev={() => void findPrev()}
-        />
-      </div>
-      <div class="fip-top-actions">
-        {#if surface === "popup"}
-          <button
-            type="button"
-            class="fip-icon-tool"
-            onclick={() => void openSidePanelHere()}
-            title="Open side panel"
-          >
-            <span
-              class="material-symbols-outlined fip-icon-tool-ms"
-              aria-hidden="true">dock_to_right</span
-            >
-          </button>
-        {/if}
-        <button
-          type="button"
-          class="fip-icon-tool"
-          onclick={() => (screen = "settings")}
-          title="Settings"
-        >
-          <span
-            class="material-symbols-outlined fip-icon-tool-ms"
-            aria-hidden="true">settings</span
-          >
-        </button>
-      </div>
-    </div>
+    <MainTopBar
+      bind:query
+      {surface}
+      matchCount={result?.matchCount ?? 0}
+      onNext={() => void findNext()}
+      onPrev={() => void findPrev()}
+      onOpenSidePanel={() => void openSidePanelHere()}
+      onOpenSettings={() => (screen = "settings")}
+      onOpenPlaylist={() => (screen = "playlist")}
+    />
 
     {#if result}
+      <PageInfo
+        title={pageInfo.title || listenPageTitle}
+        documentImageUrl={pageInfo.documentImageUrl}
+        faviconUrl={pageInfo.faviconUrl}
+        authorName={pageInfo.authorName}
+        authorImageUrl={pageInfo.authorImageUrl}
+        publishedAt={pageInfo.publishedAt}
+        playing={ttsPlaying}
+        {playbackRate}
+        onCoverClick={() => void toggleListenPlayback()}
+        onPlaybackRate={(r) => void setListenRate(r)}
+        onPlayNext={() => {}}
+        onAddToQueue={() => {}}
+        onSave={() => {}}
+        onShare={() => {}}
+      />
       <DocumentMap
         {result}
         {surface}
         onSegmentClick={onMapClick}
         {elapsedFormatted}
         {totalFormatted}
-        playing={ttsPlaying}
-        {playbackRate}
         {playbackScrollRatio}
-        pageTitle={listenPageTitle}
-        onPlayPause={() => void toggleListenPlayback()}
-        onSeekBack={() => seekListen(-30)}
-        onSeekForward={() => seekListen(30)}
-        onPlaybackRate={(r) => void setListenRate(r)}
       />
     {:else}
       <p class="fip-hint">Loading page index…</p>
@@ -594,84 +533,62 @@
 
     <div class="fip-main-stack">
       <div class="fip-carousel-wrap">
-      <div
-        class="fip-carousel-track"
-        style="transform: translateX(-{activePage * 25}%)"
-      >
-        <div class="fip-page">
-          <SummaryPage
-            {aiEnabled}
-            {apiKey}
-            {apiBaseUrl}
-            {aiModel}
-            {aiProvider}
-            {hasKey}
-            {connected}
-            pageUrl={activePageUrl}
-            summaryStrategyId={summaryStrategyId}
-            summaryCustomPrompt={summaryCustomPrompt}
-            onSummaryStrategyChange={(id) => void setSummaryStrategy(id)}
-            onSummaryCustomPromptChange={(text) =>
-              void saveSummaryCustomPrompt(text)}
-            onYoutubeToc={applyYoutubeSections}
-          />
-        </div>
-        <div class="fip-page">
-          <div class="fip-section-body">
-            {#if result?.toc?.length}
-              <ul class="fip-toc-list">
-                {#each result.toc as h}
-                  <li
-                    class="fip-toc-item"
-                    style="padding-left: {Math.max(0, h.level - 2) * 8}px"
-                  >
-                    <button
-                      type="button"
-                      class="fip-link"
-                      onclick={() => onMapClick(h.scrollRatio)}
-                    >
-                      {h.title}
-                    </button>
-                  </li>
-                {/each}
-              </ul>
-            {:else}
-              <p class="fip-muted">No headings found on this page.</p>
-            {/if}
+        <div
+          class="fip-carousel-track"
+          style="transform: translateX(-{activePage * 25}%)"
+        >
+          <div class="fip-page">
+            <SummaryPage
+              {aiEnabled}
+              {apiKey}
+              {apiBaseUrl}
+              {aiModel}
+              {aiProvider}
+              {hasKey}
+              {connected}
+              pageUrl={activePageUrl}
+              {summaryStrategyId}
+              {summaryCustomPrompt}
+              onSummaryStrategyChange={(id) => void setSummaryStrategy(id)}
+              onSummaryCustomPromptChange={(text) =>
+                void saveSummaryCustomPrompt(text)}
+              onYoutubeToc={applyYoutubeSections}
+            />
+          </div>
+          <div class="fip-page">
+            <TopicsPage
+              {result}
+              onHeadingPick={(ratio) => void onMapClick(ratio)}
+              onTermPick={(t) => void jumpToTerm(t)}
+            />
+          </div>
+          <div class="fip-page">
+            <SnippetsPage
+              {templates}
+              {selectedTemplateIds}
+              {aiEnabled}
+              {apiKey}
+              {apiBaseUrl}
+              {aiModel}
+              {hasKey}
+              loading={semanticLoading}
+              err={semanticError}
+              results={semanticResults}
+              onToggleTemplate={toggleTemplate}
+              onRun={runSemanticExtract}
+            />
+          </div>
+          <div class="fip-page">
+            <ExplorePage
+              pageTitle={pageInfo.title || listenPageTitle}
+              pageUrl={pageInfo.url || activePageUrl}
+              siteLabel={exploreSiteLabel}
+            />
           </div>
         </div>
-        <div class="fip-page">
-          <div class="fip-section-body">
-            {#if result?.indexTerms?.length}
-              <IndexPanel
-                terms={result.indexTerms}
-                onPick={(t) => void jumpToTerm(t)}
-              />
-            {:else}
-              <p class="fip-muted">No distinctive terms yet.</p>
-            {/if}
-          </div>
-        </div>
-        <div class="fip-page">
-          <SnippetsPage
-            {templates}
-            {selectedTemplateIds}
-            {aiEnabled}
-            {apiKey}
-            {apiBaseUrl}
-            {aiModel}
-            {hasKey}
-            loading={semanticLoading}
-            err={semanticError}
-            results={semanticResults}
-            onToggleTemplate={toggleTemplate}
-            onRun={runSemanticExtract}
-          />
-        </div>
-      </div>
       </div>
 
-      <nav class="fip-tabbar" aria-label="Page sections">
+      <nav class="fip-tabbar" aria-label="Main views">
         {#each tabs as tab, i}
           <button
             type="button"
@@ -827,72 +744,15 @@
     flex-direction: column;
   }
 
-  .fip-shell.fip-surface-sidepanel .fip-section-body {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-  }
-
-  .fip-shell.fip-surface-sidepanel .fip-toc-list {
-    max-height: none;
-    flex: 1;
-    min-height: 0;
-  }
-
   .fip-surface-sidepanel {
     min-width: 300px;
     min-height: 280px;
-  }
-
-  .fip-settings-screen {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .fip-settings-head {
-    margin-bottom: 4px;
-  }
-
-  .fip-field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 12px;
-    color: var(--fip-muted);
-  }
-
-  .fip-field input,
-  .fip-field select {
-    background: var(--fip-input-bg);
-    border: none;
-    border-radius: 8px;
-    padding: 8px 10px;
-    color: var(--fip-text);
-    font: inherit;
-  }
-
-  .fip-check {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--fip-text);
   }
 
   .fip-hint {
     color: var(--fip-muted);
     font-size: 11px;
     margin: 0;
-  }
-
-  .fip-settings-link {
-    color: var(--fip-link);
-    text-decoration: none;
-  }
-
-  .fip-settings-link:hover {
-    text-decoration: underline;
   }
 
   .fip-muted {
@@ -949,56 +809,6 @@
     color: var(--fip-link);
     padding: 0 0 0 8px;
     display: inline;
-  }
-
-  .fip-top-row {
-    display: flex;
-    align-items: stretch;
-    gap: 8px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid
-      color-mix(in srgb, var(--fip-muted) 28%, transparent);
-  }
-
-  .fip-search-wrap {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .fip-top-actions {
-    display: flex;
-    gap: 4px;
-    align-items: center;
-    flex-shrink: 0;
-  }
-
-  .fip-icon-tool {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border: none;
-    border-radius: 0;
-    background: transparent;
-    color: var(--fip-muted);
-    cursor: pointer;
-    padding: 0;
-  }
-
-  .fip-icon-tool:hover {
-    background: transparent;
-    color: var(--fip-text);
-  }
-
-  .fip-icon-tool-ms {
-    font-size: 22px;
-    line-height: 1;
-    font-variation-settings:
-      "FILL" 0,
-      "wght" 400,
-      "GRAD" 0,
-      "opsz" 24;
   }
 
   .fip-tabbar {
@@ -1088,34 +898,5 @@
     box-sizing: border-box;
     padding-right: 6px;
     min-height: 140px;
-  }
-
-  .fip-section-body {
-    min-height: 120px;
-  }
-
-  .fip-toc-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    max-height: 240px;
-    overflow: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .fip-link {
-    background: none;
-    border: none;
-    color: var(--fip-link);
-    cursor: pointer;
-    font: inherit;
-    text-align: left;
-    padding: 4px 0;
-  }
-
-  .fip-link:hover {
-    text-decoration: underline;
   }
 </style>

@@ -5,11 +5,13 @@
   let {
     query = $bindable(''),
     surface,
+    matchCount = 0,
     onNext,
     onPrev,
   }: {
     query: string
     surface: Surface
+    matchCount?: number
     onNext: () => void
     onPrev: () => void
   } = $props()
@@ -40,7 +42,8 @@
     aria-label="Search query"
     onkeydown={onKeydown}
   />
-  <div class="fip-search-actions">
+
+  <div class="fip-search-actions" hidden={matchCount <= 0}>
     <button type="button" class="fip-icon-btn" title="Previous (Alt+Shift+P)" onclick={onPrev}>
       <span class="material-symbols-outlined fip-ms" aria-hidden="true">chevron_left</span>
     </button>
@@ -90,6 +93,10 @@
     gap: 2px;
     align-items: center;
     flex-shrink: 0;
+  }
+
+  .fip-search-actions[hidden] {
+    display: none;
   }
 
   .fip-icon-btn {
